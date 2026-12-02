@@ -1,64 +1,93 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# 🎬 Projeto Filmes
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Plataforma web para **catálogo e avaliação de filmes**, desenvolvida em **Laravel** com arquitetura orientada a serviços. Os usuários navegam pelo catálogo, pesquisam e filtram por gênero, e avaliam os filmes com nota de 1 a 5 e um comentário. A página inicial destaca os filmes mais bem avaliados. Os administradores gerenciam filmes, atores, diretores e usuários, e podem importar filmes em lote.
 
-## About Laravel
+![PHP](https://img.shields.io/badge/PHP-8-777BB4?style=flat-square&logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-9-FF2D20?style=flat-square&logo=laravel&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![PHPUnit](https://img.shields.io/badge/PHPUnit-27_testes-3C9CD7?style=flat-square)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Funcionalidades
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Para todos os usuários**
+- Catálogo de filmes com capa, descrição, gênero, diretor e ator principal
+- Busca por nome, filtro por gênero e sugestão de filme aleatório
+- Página "Saiba mais" com detalhes do filme e avaliações
+- Destaque para os filmes com média de avaliação acima de 4
 
-## Learning Laravel
+**Para usuários logados**
+- Avaliação de filmes com nota de 1 a 5 e comentário
+- Edição do próprio perfil
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Para administradores**
+- Cadastro, edição e exclusão de filmes, atores e diretores
+- Gestão de usuários
+- Importação de filmes em lote via JSON, criando automaticamente os atores e diretores que ainda não existem
+- Job em fila (`ProcessMovie`) que importa detalhes, elenco e capa de filmes da API do [TMDB](https://www.themoviedb.org/)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Arquitetura
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+| Camada | Como foi feito |
+|---|---|
+| **Back-end** | Laravel 9 (PHP 8), seguindo MVC |
+| **Repositórios** | Interfaces (`FilmesRepository`, `AtoresRepository`, `DiretoresRepository`) com implementação em Eloquent, ligadas por Service Providers |
+| **API REST** | CRUD completo de filmes, atores, diretores e usuários em `/api/...` |
+| **Autenticação** | Laravel Breeze (login, cadastro, recuperação de senha e verificação de e-mail) e Sanctum |
+| **Autorização** | Middleware `AdminMiddleware` protege as rotas de administração |
+| **Validação** | Form Requests para filmes, atores e diretores |
+| **Banco de dados** | MySQL com migrations e factories (users, atores, diretores, filmes e comentários) |
+| **Front-end** | Blade, JavaScript, Tailwind CSS e SCSS |
+| **Testes** | 27 testes de feature com PHPUnit (filmes, atores, diretores, comentários, usuários e login) |
 
-### Premium Partners
+Os diagramas do projeto (sequência e modelo do banco no MySQL Workbench) estão em [`diagramas`](diagramas).
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+### Endpoints da API
 
-## Contributing
+| Recurso | Endpoints |
+|---|---|
+| Filmes | `GET /api/filmes` · `GET /api/filmes/{id}` · `POST /api/filmes` · `PUT /api/filmes/{id}` · `DELETE /api/filmes/{id}` |
+| Atores | `GET /api/atores` · `GET /api/atores/{id}` · `POST /api/atores` · `PUT /api/atores/{id}` · `DELETE /api/atores/{id}` |
+| Diretores | `GET /api/diretores` · `GET /api/diretores/{id}` · `POST /api/diretores` · `PUT /api/diretores/{id}` · `DELETE /api/diretores/{id}` |
+| Usuários | `GET /api/users` · `GET /api/users/{id}` · `POST /api/users` · `PUT /api/users/{id}` · `DELETE /api/users/{id}` |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Como rodar
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**Pré-requisitos:** PHP 8, Composer e MySQL.
 
-## Security Vulnerabilities
+```bash
+git clone https://github.com/vagnermagnon/Projeto_filmes.git
+cd Projeto_filmes/filmes
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-## License
+Configure o banco no `.env` (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) e rode:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan migrate
+php artisan serve
+```
+
+A aplicação fica disponível em http://localhost:8000. O CSS e o JavaScript já compilados estão em `public/`.
+
+### Testes
+
+```bash
+php artisan test
+```
+
+---
+
+## Autor
+
+**Vagner Magnon** · [LinkedIn](https://www.linkedin.com/in/vagner-magnon/) · [GitHub](https://github.com/vagnermagnon)
